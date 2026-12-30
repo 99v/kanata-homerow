@@ -36,6 +36,8 @@ __pycache__/
 *.log
 *.tmp
 dist/
+.aipack
+CONTEXT_BUNDLE.md
 
 ```
 
