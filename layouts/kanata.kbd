@@ -1,0 +1,61 @@
+;; Cross-platform, environment-agnostic home-row layout for Kanata
+;; Works identically across GUI apps, Wayland/X11 compositors, raw TTY, Linux, Windows, and macOS.
+
+(defcfg
+  ;; Keep defcfg OS-agnostic. Specify device paths (e.g. linux-dev) via CLI flags or service config.
+  process-unmapped-keys yes
+)
+
+(defsrc
+  esc
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl lmet lalt           spc            ralt cmps rctl
+)
+
+(defalias
+  esc (tap-hold-release 200 200 esc (layer-toggle extra))
+  mod (multi f13 (tap-hold-release 200 200 spc lmet))
+  '   (multi f13 (tap-hold-release 200 200 ' rctl))
+  num (layer-toggle numpad)
+  off (layer-switch disabled)
+  on  (layer-switch main)
+)
+
+(deflayer main
+  caps
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  @esc a    s    d    f    g    h    j    k    l    ;    @'   ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl @off lalt           @mod           ralt cmps rctl
+)
+
+(deflayer extra
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    @num _    _    home end  pgup pgdn _    _    _    _
+  _    lctl spc  del  bspc _    left down up   rght _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer numpad
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    7    8    9    0    _    _    _
+  _    _    _    _    bspc _    _    4    5    6    _    _    _
+  _    _    _    _    _    _    _    1    2    3    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer disabled
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    @on  _              _              _    _    _
+)

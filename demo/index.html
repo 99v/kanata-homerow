@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kanata-homerow — Interactive Finger Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1b26;color:#c0caf5;font-family:ui-monospace,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;gap:16px}
+h1{font-size:1.35rem;color:#7aa2f7;text-align:center}
+p{font-size:.9rem;color:#828bb8;text-align:center}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{background:#24283b;color:#c0caf5;border:1px solid #565f89;padding:7px 13px;font-family:inherit;cursor:pointer}
+button.active{background:#3b4261;border-color:#7aa2f7;color:#fff;font-weight:bold}
+.bar{background:#24283b;border:1px solid #565f89;padding:9px 16px;width:100%;max-width:840px;display:flex;justify-content:space-between;font-size:.85rem}
+.badge{padding:2px 8px;background:#2f3549;color:#7aa2f7;font-weight:bold}
+.badge.extra{color:#bb9af7}.badge.numpad{color:#9ece6a}
+.kbd{background:#16161e;border:2px solid #565f89;padding:14px;display:flex;flex-direction:column;gap:7px;width:100%;max-width:840px}
+.row{display:flex;gap:7px}
+.key{height:52px;flex:1;background:#1f2335;border:1px solid #292e42;color:#414868;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:all .14s ease}
+.w15{flex:1.5}.w175{flex:1.75}.w2{flex:2}.w225{flex:2.25}.w6{flex:6}
+.key.focus{background:#292e42;border-color:#565f89;color:#c0caf5}
+.key.home::after{content:"";position:absolute;bottom:4px;width:12px;height:2px;background:#7dcfff}
+.key .m{font-size:.9rem;font-weight:bold}.key .s{font-size:.68rem;color:#7dcfff;margin-top:2px}
+.key.pressed{transform:translateY(3px);background:#3b4261!important;border-color:#7dcfff!important;color:#fff!important}
+.key.held{transform:translateY(2px);background:#41355a!important;border-color:#bb9af7!important;color:#fff!important}
+</style>
+</head>
+<body>
+<h1>kanata-homerow — Zero-Travel Home-Row Intro</h1>
+<p>Inactive keys stay dimmed. Only resting home-row &amp; thumb keys animate across GUI, Niri/Sway, and raw TTY.</p>
+<div class="ctrls">
+  <button id="b-demo" class="active" onclick="startDemo()">Auto Intro Loop</button>
+  <button id="b-main" onclick="setLayer('main')">Layer: main</button>
+  <button id="b-extra" onclick="setLayer('extra')">Layer: extra (Hold Caps)</button>
+  <button id="b-numpad" onclick="setLayer('numpad')">Layer: numpad (Caps + E)</button>
+</div>
+<div class="bar">
+  <div>Layer: <span id="lbadge" class="badge">main</span></div>
+  <div id="act">Resting on home row (A S D F - H J K L)</div>
+</div>
+<div class="kbd" id="kbd"></div>
+<script>
+const ROWS = [[["grv", "`", ""], ["1", "1", ""], ["2", "2", ""], ["3", "3", ""], ["4", "4", ""], ["5", "5", ""], ["6", "6", ""], ["7", "7", ""], ["8", "8", ""], ["9", "9", ""], ["0", "0", ""], ["-", "-", ""], ["=", "=", ""], ["bspc", "Bspc", "w2"]], [["tab", "Tab", "w15"], ["q", "Q", ""], ["w", "W", ""], ["e", "E", ""], ["r", "R", ""], ["t", "T", ""], ["y", "Y", ""], ["u", "U", ""], ["i", "I", ""], ["o", "O", ""], ["p", "P", ""], ["[", "[", ""], ["]", "]", ""], ["\\", "\\", "w15"]], [["caps", "Caps", "w175"], ["a", "A", ""], ["s", "S", ""], ["d", "D", ""], ["f", "F", "home"], ["g", "G", ""], ["h", "H", ""], ["j", "J", "home"], ["k", "K", ""], ["l", "L", ""], [";", ";", ""], ["'", "'", ""], ["ret", "Enter", "w225"]], [["lsft", "Shift", "w225"], ["z", "Z", ""], ["x", "X", ""], ["c", "C", ""], ["v", "V", ""], ["b", "B", ""], ["n", "N", ""], ["m", "M", ""], [",", ",", ""], [".", ".", ""], ["/", "/", ""], ["rsft", "Shift", "w225"]], [["lctl", "Ctrl", "w15"], ["lmet", "Super", ""], ["lalt", "Alt", ""], ["spc", "Space", "w6"], ["ralt", "Alt", ""], ["rctl", "Ctrl", "w15"]]];
+const kbd = document.getElementById("kbd");
+ROWS.forEach(r => {
+  const rd = document.createElement("div"); rd.className = "row";
+  r.forEach(([code, lbl, cls]) => {
+    const k = document.createElement("div");
+    k.className = "key" + (cls ? " " + cls : "");
+    k.dataset.k = code;
+    k.innerHTML = `<span class="m">${lbl}</span><span class="s"></span>`;
+    rd.appendChild(k);
+  });
+  kbd.appendChild(rd);
+});
+const LAYERS = {
+  main: {badge:"main",cls:"",focus:["caps","a","s","d","f","h","j","k","l","'","spc"],subs:{caps:"Esc / extra",a:"LCtrl",s:"Space",d:"Del",f:"Bspc",h:"Left",j:"Down",k:"Up",l:"Right","'":"' / RCtrl",spc:"Space / Super"}},
+  extra: {badge:"extra (Caps held)",cls:"extra",focus:["caps","e","a","s","d","f","u","i","o","p","h","j","k","l","spc"],subs:{caps:"HELD",e:"numpad",a:"LCtrl",s:"Space",d:"Del",f:"Bspc",u:"Home",i:"End",o:"PgUp",p:"PgDn",h:"Left",j:"Down",k:"Up",l:"Right",spc:"LShift (Select)"}},
+  numpad: {badge:"numpad (Caps + E)",cls:"numpad",focus:["caps","e","f","u","i","o","p","j","k","l","m",",","."],subs:{caps:"HELD",e:"HELD",f:"Bspc",u:"7",i:"8",o:"9",p:"0",j:"4",k:"5",l:"6",m:"1",",":"2",".":"3"}}
+};
+let timer = null;
+function setLayer(name, manual = true) {
+  if (manual && timer) { clearInterval(timer); timer = null; document.getElementById("b-demo").classList.remove("active"); }
+  document.querySelectorAll(".ctrls button").forEach(b => { if (b.id !== "b-demo") b.classList.remove("active"); });
+  if (manual) document.getElementById("b-" + name).classList.add("active");
+  document.querySelectorAll(".key").forEach(el => { el.classList.remove("focus","pressed","held"); el.querySelector(".s").textContent = ""; });
+  const cfg = LAYERS[name];
+  const lb = document.getElementById("lbadge");
+  lb.textContent = cfg.badge; lb.className = "badge " + cfg.cls;
+  cfg.focus.forEach(c => {
+    const el = document.querySelector(`.key[data-k="${c}"]`);
+    if (el) { el.classList.add("focus"); el.querySelector(".s").textContent = cfg.subs[c] || ""; }
+  });
+}
+function press(held, tapped, msg) {
+  document.querySelectorAll(".key").forEach(el => el.classList.remove("pressed","held"));
+  held.forEach(c => document.querySelector(`.key[data-k="${c}"]`)?.classList.add("held"));
+  tapped.forEach(c => document.querySelector(`.key[data-k="${c}"]`)?.classList.add("pressed"));
+  document.getElementById("act").textContent = msg;
+}
+const STEPS = [
+  () => { setLayer("main", false); press([], ["caps"], "Tap CapsLock -> Esc (Vim, Browser & raw TTY)"); },
+  () => { setLayer("extra", false); press(["caps"], ["j"], "Hold Caps + J -> Cursor Down without leaving home row"); },
+  () => { setLayer("extra", false); press(["caps"], ["k"], "Hold Caps + K -> Cursor Up"); },
+  () => { setLayer("extra", false); press(["caps","spc"], ["l"], "Hold Caps + Space (LShift) + L -> Select text"); },
+  () => { setLayer("extra", false); press(["caps"], ["f"], "Hold Caps + F -> Backspace under index finger"); },
+  () => { setLayer("extra", false); press(["caps"], ["d"], "Hold Caps + D -> Delete under middle finger"); },
+  () => { setLayer("main", false); press(["spc"], ["l"], "Hold Space (Super) + L -> Next window in Niri / Sway"); },
+  () => { setLayer("numpad", false); press(["caps","e"], ["u","i","o"], "Hold Caps + E -> Right-hand Numpad (7 8 9 0 / 4 5 6 / 1 2 3)"); }
+];
+function startDemo() {
+  if (timer) clearInterval(timer);
+  document.querySelectorAll(".ctrls button").forEach(b => b.classList.remove("active"));
+  document.getElementById("b-demo").classList.add("active");
+  let i = 0; STEPS[0]();
+  timer = setInterval(() => { i = (i + 1) % STEPS.length; STEPS[i](); }, 1700);
+}
+startDemo();
+</script>
+</body>
+</html>
