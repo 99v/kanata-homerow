@@ -18,8 +18,6 @@ kanata-homerow/
 └── AGENTS.md
 └── CLAUDE.md
 └── README.md
-├── demo/
-│   └── index.html
 ├── docs/
 │   └── context-dump.md
 │   └── glossary.md

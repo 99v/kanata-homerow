@@ -3,6 +3,9 @@
 > **Environment-agnostic, cross-platform home-row keyboard layout for [Kanata](https://github.com).**
 > Identical muscle memory from browsers and Wayland compositors (`Niri` / `Sway`) down to raw Linux `TTY`, Windows, and macOS.
 
+
+> **Interactive Browser Trainer:** Try the zero-install [homerow-runner](https://github.com/99v/homerow-runner) OS simulator to practice these layers directly in your browser.
+
 ---
 
 ## Core Philosophy
@@ -65,8 +68,6 @@ kanata-homerow/
 └── AGENTS.md
 └── CLAUDE.md
 └── README.md
-├── demo/
-│   └── index.html
 ├── docs/
 │   └── context-dump.md
 │   └── glossary.md

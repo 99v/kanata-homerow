@@ -14,7 +14,6 @@
         packages = with pkgs; [
           python312
           kanata
-      chromium
           jq
           python3
         ];
