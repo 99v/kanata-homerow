@@ -12,9 +12,11 @@ README.md
 demo/index.html
 docs/context-dump.md
 docs/glossary.md
+docs/todo.md
 flake.lock
 flake.nix
 integrations/nixos/default.nix
+layouts/00-caps-esc.kbd
 layouts/kanata.kbd
 scripts/build-dump.py
 scripts/pre-commit
@@ -65,12 +67,14 @@ kanata-homerow/
 ├── docs/
 │   └── context-dump.md
 │   └── glossary.md
+│   └── todo.md
 └── flake.lock
 └── flake.nix
 ├── integrations/
 │   ├── nixos/
 │   │   └── default.nix
 ├── layouts/
+│   └── 00-caps-esc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
@@ -112,12 +116,14 @@ kanata-homerow/
 ├── docs/
 │   └── context-dump.md
 │   └── glossary.md
+│   └── todo.md
 └── flake.lock
 └── flake.nix
 ├── integrations/
 │   ├── nixos/
 │   │   └── default.nix
 ├── layouts/
+│   └── 00-caps-esc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
@@ -206,12 +212,14 @@ kanata-homerow/
 ├── docs/
 │   └── context-dump.md
 │   └── glossary.md
+│   └── todo.md
 └── flake.lock
 └── flake.nix
 ├── integrations/
 │   ├── nixos/
 │   │   └── default.nix
 ├── layouts/
+│   └── 00-caps-esc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
@@ -340,6 +348,22 @@ startDemo();
 
 ```
 
+## `docs/todo.md`
+```md
+# План задачи: Модульная архитектура kanata-homerow и интерактивные стенды
+
+- [x] **Этап 1. Подготовка и базовый каркас**
+  - [x] Развернуть изолированный OS-agnostic репозиторий `kanata-homerow` и интро-демо (`demo/index.html`).
+  - [x] Добавить первый атомарный модуль `layouts/00-caps-esc.kbd` (CapsLock -> Esc без перегруза).
+- [ ] **Этап 2. Ступенчатая архитектура модулей и интерактивный симулятор ОС**
+  - [ ] Вынести общие примитивы (`defcfg`, `defsrc`, `disabled`) в `layouts/common/` и разделить уровни на `01-core.kbd`, `02-numpad.kbd` и `03-extended.kbd` (`caps-word`, скролл колесом в `extra`, `require-prior-idle` для `Space -> Super`).
+  - [ ] Собрать интерактивный браузерный симулятор ОС (`demo/os-sim.html`): всплывающие окна/модалки/Vim-попапы, закрываемые физическим нажатием `CapsLock` (и `Esc`) прямо в браузере, со счётчиком сэкономленного пробега мизинца и вовлечением пользователя.
+  - [ ] Добавить скрипт `scripts/check-all.sh` для пакетной проверки всех `.kbd`-профилей через `kanata --check`.
+- [ ] **Этап 3. Проверка, публикация и промо**
+  - [ ] Провалидировать рендер симулятора через headless `chromium` и записать короткое демо-видео (`.mp4`) для GitHub и Reddit.
+
+```
+
 ## `flake.nix`
 ```nix
 {
@@ -392,6 +416,26 @@ startDemo();
     CPUSchedulingPolicy = "idle";
   };
 }
+
+```
+
+## `layouts/00-caps-esc.kbd`
+```kbd
+;; Level 0: Minimal entry-point module for Kanata
+;; Maps CapsLock -> Esc (and Esc -> CapsLock) without extra layers or modifiers.
+;; Ideal first step to feel home-row ergonomics in browsers, editors, WMs, and raw TTY.
+
+(defcfg
+  process-unmapped-keys yes
+)
+
+(defsrc
+  esc  caps
+)
+
+(deflayer main
+  caps esc
+)
 
 ```
 

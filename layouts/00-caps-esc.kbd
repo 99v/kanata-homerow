@@ -1,0 +1,15 @@
+;; Level 0: Minimal entry-point module for Kanata
+;; Maps CapsLock -> Esc (and Esc -> CapsLock) without extra layers or modifiers.
+;; Ideal first step to feel home-row ergonomics in browsers, editors, WMs, and raw TTY.
+
+(defcfg
+  process-unmapped-keys yes
+)
+
+(defsrc
+  esc  caps
+)
+
+(deflayer main
+  caps esc
+)

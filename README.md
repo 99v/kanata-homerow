@@ -70,12 +70,14 @@ kanata-homerow/
 ├── docs/
 │   └── context-dump.md
 │   └── glossary.md
+│   └── todo.md
 └── flake.lock
 └── flake.nix
 ├── integrations/
 │   ├── nixos/
 │   │   └── default.nix
 ├── layouts/
+│   └── 00-caps-esc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
