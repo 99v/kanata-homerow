@@ -14,6 +14,17 @@ Most keyboard-driven setups bind shortcuts to a specific window manager or appli
 
 ---
 
+## Progressive Profiles (`layouts/`)
+
+Start with Level 0 and step up as your muscle memory adapts:
+* **`layouts/00-caps-esc.kbd`** — Minimal entry point: `CapsLock <-> Esc` only.
+* **`layouts/01-core.kbd`** — Core home-row modifiers (`Caps -> Esc/extra`, `Space -> Space/Super`, `' -> '/RCtrl`) + `HJKL` / `ASDF` / `UIOP`.
+* **`layouts/02-numpad.kbd`** — Core + right-hand numpad (`Caps + E` -> `7890 / 456 / 123`).
+* **`layouts/03-extended.kbd`** — Extended ergonomics: adds `caps-word` (hold `LShift`/`RShift`), wheel scroll (`W`/`S` in `extra`), and anti-misfire `Space -> Super` (`tap-hold-release-keys`).
+* **`layouts/kanata.kbd`** — Default full-featured layout.
+
+---
+
 ## Layer Architecture
 
 ### 1. `main` Layer (Home-Row Modifiers & Dual-Role Keys)
@@ -79,9 +90,16 @@ kanata-homerow/
 │   │   └── default.nix
 ├── layouts/
 │   └── 00-caps-esc.kbd
+│   └── 01-core.kbd
+│   └── 02-numpad.kbd
+│   └── 03-extended.kbd
+│   ├── common/
+│   │   └── defcfg.kbd
+│   │   └── defsrc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
+│   └── check-all.sh
 │   └── pre-commit
 │   └── sync-docs.py
 ```

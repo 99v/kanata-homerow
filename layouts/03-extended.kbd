@@ -1,0 +1,51 @@
+;; Level 3: Extended Ergonomics (Core + Numpad + Caps-Word + Wheel Scroll + Anti-Misfire Space)
+(include common/defcfg.kbd)
+(include common/defsrc.kbd)
+
+(defalias
+  esc (tap-hold-release 200 200 esc (layer-toggle extra))
+  mod (multi f13 (tap-hold-release-keys 200 200 spc lmet (a s d f g h j k l q w e r t y u i o p z x c v b n m)))
+  '   (multi f13 (tap-hold-release 200 200 ' rctl))
+  num (layer-toggle numpad)
+  cw  (caps-word 2000)
+  mwu (mwheel-up 50 120)
+  mwd (mwheel-down 50 120)
+  off (layer-switch disabled)
+  on  (layer-switch main)
+)
+
+(deflayer main
+  caps
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  @esc a    s    d    f    g    h    j    k    l    ;    @'   ret
+  (tap-hold-release 200 200 lsft @cw) z x c v b n m , . / (tap-hold-release 200 200 rsft @cw)
+  lctl @off lalt           @mod           ralt cmps rctl
+)
+
+(deflayer extra
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    @mwu @num _    _    home end  pgup pgdn _    _    _    _
+  _    lctl @mwd del  bspc _    left down up   rght _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer numpad
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    7    8    9    0    _    _    _
+  _    _    _    _    bspc _    _    4    5    6    _    _    _
+  _    _    _    _    _    _    _    1    2    3    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer disabled
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    @on  _              _              _    _    _
+)

@@ -1,0 +1,38 @@
+;; Level 1: Core Home-Row Layout (Navigation + Editing + Dual-Role Modifiers)
+(include common/defcfg.kbd)
+(include common/defsrc.kbd)
+
+(defalias
+  esc (tap-hold-release 200 200 esc (layer-toggle extra))
+  mod (multi f13 (tap-hold-release 200 200 spc lmet))
+  '   (multi f13 (tap-hold-release 200 200 ' rctl))
+  off (layer-switch disabled)
+  on  (layer-switch main)
+)
+
+(deflayer main
+  caps
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  @esc a    s    d    f    g    h    j    k    l    ;    @'   ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl @off lalt           @mod           ralt cmps rctl
+)
+
+(deflayer extra
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    home end  pgup pgdn _    _    _    _
+  _    lctl spc  del  bspc _    left down up   rght _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer disabled
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    @on  _              _              _    _    _
+)

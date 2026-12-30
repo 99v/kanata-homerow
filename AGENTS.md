@@ -29,9 +29,16 @@ kanata-homerow/
 │   │   └── default.nix
 ├── layouts/
 │   └── 00-caps-esc.kbd
+│   └── 01-core.kbd
+│   └── 02-numpad.kbd
+│   └── 03-extended.kbd
+│   ├── common/
+│   │   └── defcfg.kbd
+│   │   └── defsrc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
+│   └── check-all.sh
 │   └── pre-commit
 │   └── sync-docs.py
 ```

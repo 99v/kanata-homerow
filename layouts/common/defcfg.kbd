@@ -1,0 +1,4 @@
+(defcfg
+  ;; Keep defcfg strictly OS-agnostic and display-server agnostic.
+  process-unmapped-keys yes
+)

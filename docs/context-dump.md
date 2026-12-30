@@ -16,8 +16,14 @@ flake.lock
 flake.nix
 integrations/nixos/default.nix
 layouts/00-caps-esc.kbd
+layouts/01-core.kbd
+layouts/02-numpad.kbd
+layouts/03-extended.kbd
+layouts/common/defcfg.kbd
+layouts/common/defsrc.kbd
 layouts/kanata.kbd
 scripts/build-dump.py
+scripts/check-all.sh
 scripts/pre-commit
 scripts/sync-docs.py
 ```
@@ -74,9 +80,16 @@ kanata-homerow/
 │   │   └── default.nix
 ├── layouts/
 │   └── 00-caps-esc.kbd
+│   └── 01-core.kbd
+│   └── 02-numpad.kbd
+│   └── 03-extended.kbd
+│   ├── common/
+│   │   └── defcfg.kbd
+│   │   └── defsrc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
+│   └── check-all.sh
 │   └── pre-commit
 │   └── sync-docs.py
 ```
@@ -121,9 +134,16 @@ kanata-homerow/
 │   │   └── default.nix
 ├── layouts/
 │   └── 00-caps-esc.kbd
+│   └── 01-core.kbd
+│   └── 02-numpad.kbd
+│   └── 03-extended.kbd
+│   ├── common/
+│   │   └── defcfg.kbd
+│   │   └── defsrc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
+│   └── check-all.sh
 │   └── pre-commit
 │   └── sync-docs.py
 ```
@@ -150,6 +170,17 @@ kanata-homerow/
 ## Core Philosophy
 
 Most keyboard-driven setups bind shortcuts to a specific window manager or application. By moving navigation, editing, and system modifiers down to the OS input layer via **Kanata**, your hands never leave the home row — whether you are browsing the web, tiling windows, editing code, or troubleshooting in a bare `TTY`.
+
+---
+
+## Progressive Profiles (`layouts/`)
+
+Start with Level 0 and step up as your muscle memory adapts:
+* **`layouts/00-caps-esc.kbd`** — Minimal entry point: `CapsLock <-> Esc` only.
+* **`layouts/01-core.kbd`** — Core home-row modifiers (`Caps -> Esc/extra`, `Space -> Space/Super`, `' -> '/RCtrl`) + `HJKL` / `ASDF` / `UIOP`.
+* **`layouts/02-numpad.kbd`** — Core + right-hand numpad (`Caps + E` -> `7890 / 456 / 123`).
+* **`layouts/03-extended.kbd`** — Extended ergonomics: adds `caps-word` (hold `LShift`/`RShift`), wheel scroll (`W`/`S` in `extra`), and anti-misfire `Space -> Super` (`tap-hold-release-keys`).
+* **`layouts/kanata.kbd`** — Default full-featured layout.
 
 ---
 
@@ -218,9 +249,16 @@ kanata-homerow/
 │   │   └── default.nix
 ├── layouts/
 │   └── 00-caps-esc.kbd
+│   └── 01-core.kbd
+│   └── 02-numpad.kbd
+│   └── 03-extended.kbd
+│   ├── common/
+│   │   └── defcfg.kbd
+│   │   └── defsrc.kbd
 │   └── kanata.kbd
 ├── scripts/
 │   └── build-dump.py
+│   └── check-all.sh
 │   └── pre-commit
 │   └── sync-docs.py
 ```
@@ -247,10 +285,10 @@ kanata-homerow/
 - [x] **Этап 1. Подготовка и базовый каркас**
   - [x] Развернуть изолированный OS-agnostic репозиторий `kanata-homerow` и интро-демо (`demo/index.html`).
   - [x] Добавить первый атомарный модуль `layouts/00-caps-esc.kbd` (CapsLock -> Esc без перегруза).
-- [ ] **Этап 2. Ступенчатая архитектура модулей и интерактивный симулятор ОС**
-  - [ ] Вынести общие примитивы (`defcfg`, `defsrc`, `disabled`) в `layouts/common/` и разделить уровни на `01-core.kbd`, `02-numpad.kbd` и `03-extended.kbd` (`caps-word`, скролл колесом в `extra`, `require-prior-idle` для `Space -> Super`).
-  - [ ] Собрать интерактивный браузерный симулятор ОС (`demo/os-sim.html`): всплывающие окна/модалки/Vim-попапы, закрываемые физическим нажатием `CapsLock` (и `Esc`) прямо в браузере, со счётчиком сэкономленного пробега мизинца и вовлечением пользователя.
-  - [ ] Добавить скрипт `scripts/check-all.sh` для пакетной проверки всех `.kbd`-профилей через `kanata --check`.
+- [x] **Этап 2. Ступенчатая архитектура модулей и интерактивный симулятор ОС**
+  - [x] Вынести общие примитивы (`defcfg`, `defsrc`, `disabled`) в `layouts/common/` и разделить уровни на `01-core.kbd`, `02-numpad.kbd` и `03-extended.kbd` (`caps-word`, скролл колесом в `extra`, `require-prior-idle` для `Space -> Super`).
+  - [x] Вынести интерактивный браузерный симулятор ОС в отдельный репозиторий `homerow-runner` (`M0..M3`, 4 сцены ОС, телеметрия пробега пальцев).
+  - [x] Добавить скрипт `scripts/check-all.sh` для пакетной проверки всех `.kbd`-профилей через `kanata --check`.
 - [ ] **Этап 3. Проверка, публикация и промо**
   - [ ] Провалидировать рендер симулятора через headless `chromium` и записать короткое демо-видео (`.mp4`) для GitHub и Reddit.
 
@@ -326,6 +364,180 @@ kanata-homerow/
 
 (deflayer main
   caps esc
+)
+
+```
+
+## `layouts/01-core.kbd`
+```kbd
+;; Level 1: Core Home-Row Layout (Navigation + Editing + Dual-Role Modifiers)
+(include common/defcfg.kbd)
+(include common/defsrc.kbd)
+
+(defalias
+  esc (tap-hold-release 200 200 esc (layer-toggle extra))
+  mod (multi f13 (tap-hold-release 200 200 spc lmet))
+  '   (multi f13 (tap-hold-release 200 200 ' rctl))
+  off (layer-switch disabled)
+  on  (layer-switch main)
+)
+
+(deflayer main
+  caps
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  @esc a    s    d    f    g    h    j    k    l    ;    @'   ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl @off lalt           @mod           ralt cmps rctl
+)
+
+(deflayer extra
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    home end  pgup pgdn _    _    _    _
+  _    lctl spc  del  bspc _    left down up   rght _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer disabled
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    @on  _              _              _    _    _
+)
+
+```
+
+## `layouts/02-numpad.kbd`
+```kbd
+;; Level 2: Core Home-Row + Right-Hand Numpad (Caps + E)
+(include common/defcfg.kbd)
+(include common/defsrc.kbd)
+
+(defalias
+  esc (tap-hold-release 200 200 esc (layer-toggle extra))
+  mod (multi f13 (tap-hold-release 200 200 spc lmet))
+  '   (multi f13 (tap-hold-release 200 200 ' rctl))
+  num (layer-toggle numpad)
+  off (layer-switch disabled)
+  on  (layer-switch main)
+)
+
+(deflayer main
+  caps
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  @esc a    s    d    f    g    h    j    k    l    ;    @'   ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl @off lalt           @mod           ralt cmps rctl
+)
+
+(deflayer extra
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    @num _    _    home end  pgup pgdn _    _    _    _
+  _    lctl spc  del  bspc _    left down up   rght _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer numpad
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    7    8    9    0    _    _    _
+  _    _    _    _    bspc _    _    4    5    6    _    _    _
+  _    _    _    _    _    _    _    1    2    3    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer disabled
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    @on  _              _              _    _    _
+)
+
+```
+
+## `layouts/03-extended.kbd`
+```kbd
+;; Level 3: Extended Ergonomics (Core + Numpad + Caps-Word + Wheel Scroll + Anti-Misfire Space)
+(include common/defcfg.kbd)
+(include common/defsrc.kbd)
+
+(defalias
+  esc (tap-hold-release 200 200 esc (layer-toggle extra))
+  mod (multi f13 (tap-hold-release-keys 200 200 spc lmet (a s d f g h j k l q w e r t y u i o p z x c v b n m)))
+  '   (multi f13 (tap-hold-release 200 200 ' rctl))
+  num (layer-toggle numpad)
+  cw  (caps-word 2000)
+  mwu (mwheel-up 50 120)
+  mwd (mwheel-down 50 120)
+  off (layer-switch disabled)
+  on  (layer-switch main)
+)
+
+(deflayer main
+  caps
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  @esc a    s    d    f    g    h    j    k    l    ;    @'   ret
+  (tap-hold-release 200 200 lsft @cw) z x c v b n m , . / (tap-hold-release 200 200 rsft @cw)
+  lctl @off lalt           @mod           ralt cmps rctl
+)
+
+(deflayer extra
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    @mwu @num _    _    home end  pgup pgdn _    _    _    _
+  _    lctl @mwd del  bspc _    left down up   rght _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer numpad
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    7    8    9    0    _    _    _
+  _    _    _    _    bspc _    _    4    5    6    _    _    _
+  _    _    _    _    _    _    _    1    2    3    _    _
+  _    _    _              lsft           _    _    _
+)
+
+(deflayer disabled
+  _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _    _
+  _    _    _    _    _    _    _    _    _    _    _    _
+  _    @on  _              _              _    _    _
+)
+
+```
+
+## `layouts/common/defcfg.kbd`
+```kbd
+(defcfg
+  ;; Keep defcfg strictly OS-agnostic and display-server agnostic.
+  process-unmapped-keys yes
+)
+
+```
+
+## `layouts/common/defsrc.kbd`
+```kbd
+(defsrc
+  esc
+  grv  1    2    3    4    5    6    7    8    9    0    -    =    bspc
+  tab  q    w    e    r    t    y    u    i    o    p    [    ]    \
+  caps a    s    d    f    g    h    j    k    l    ;    '    ret
+  lsft z    x    c    v    b    n    m    ,    .    /    rsft
+  lctl lmet lalt           spc            ralt cmps rctl
 )
 
 ```
@@ -419,6 +631,20 @@ for f in files:
         buf.append(f"## `{f}`\n```{ext}\n{p.read_text()}\n```\n\n")
 
 out.write_text("".join(buf))
+
+```
+
+## `scripts/check-all.sh`
+```sh
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+for cfg in layouts/00-caps-esc.kbd layouts/01-core.kbd layouts/02-numpad.kbd layouts/03-extended.kbd layouts/kanata.kbd; do
+  echo "Checking $cfg..."
+  kanata --cfg "$cfg" --check
+done
+echo "All layouts valid!"
 
 ```
 
